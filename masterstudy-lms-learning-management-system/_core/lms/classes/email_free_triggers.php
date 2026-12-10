@@ -127,9 +127,10 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 		$table = $wpdb->prefix . 'stm_lms_user_courses';
 
 		$query = $wpdb->prepare(
-			"SELECT user_id, start_time
+			"SELECT user_id, MAX(start_time) AS start_time
 			 FROM {$table}
-			 WHERE course_id = %d",
+			 WHERE course_id = %d
+			 GROUP BY user_id",
 			$course_id
 		);
 
@@ -180,11 +181,10 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 
 		$start_time = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT start_time
+				"SELECT MAX(start_time)
 				FROM {$table}
 				WHERE user_id = %d
-				  AND course_id = %d
-				LIMIT 1",
+				  AND course_id = %d",
 				$user_id,
 				$course_id
 			)
@@ -237,7 +237,7 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 		$expiration_ts = (int) $expiration_ts;
 		$send_before   = (int) $send_before;
 
-		if ( ! $user_id || ! $course_id || $expiration_ts <= 0 || $send_before <= 0 ) {
+		if ( ! $user_id || ! $course_id || $expiration_ts <= time() || $send_before <= 0 ) {
 			return;
 		}
 
@@ -245,10 +245,7 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 
 		$run_at = $expiration_ts - $send_before;
 
-		// If reminder time is in the past, schedule soon.
-		if ( $run_at <= time() ) {
-			$run_at = time() + MINUTE_IN_SECONDS;
-		}
+		$run_at = max( time(), $run_at );
 
 		wp_schedule_single_event(
 			$run_at,
@@ -290,6 +287,15 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 		}
 
 		$expiration_ts = $start_ts + $access_seconds;
+		$now           = time();
+		$send_before   = ms_get_send_before_seconds();
+		if ( $expiration_ts <= $now ) {
+			return;
+		}
+		if ( $expiration_ts - $send_before > $now ) {
+			ms_schedule_reminder_for_student( $user_id, $course_id, $expiration_ts, $send_before );
+			return;
+		}
 
 		$user = get_userdata( $user_id );
 		if ( ! $user || empty( $user->user_email ) ) {
@@ -351,6 +357,20 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 	 */
 	add_action( 'stm_lms_course_expiration_reminder_event', 'ms_send_course_expiration_reminder', 10, 2 );
 
+	add_action(
+		'masterstudy_lms_user_course_access_started',
+		function ( $user_id, $course_id, $start_time ) {
+			$email_settings = get_option( 'stm_lms_email_manager_settings', array() );
+			$access_seconds = ms_get_course_access_seconds( $course_id );
+
+			if ( $start_time > 0 && $access_seconds > 0 && ! empty( $email_settings['stm_lms_time_limit_expiration_reminder_email_enable'] ) ) {
+				ms_schedule_reminder_for_student( $user_id, $course_id, $start_time + $access_seconds, ms_get_send_before_seconds() );
+			}
+		},
+		10,
+		3
+	);
+
 	/**
 	 * When course access settings updated - reschedule reminders for all students of that course.
 	 */
@@ -406,11 +426,24 @@ if ( ! function_exists( 'ms_parse_duration_to_seconds' ) ) { // phpcs:ignoreFile
 			$old_before = $old_value['stm_lms_time_limit_expiration_reminder_email_send_email_before'] ?? '';
 			$new_before = $new_value['stm_lms_time_limit_expiration_reminder_email_send_email_before'] ?? '';
 
-			if ( (string) $old_before === (string) $new_before ) {
+			$old_enabled = ! empty( $old_value['stm_lms_time_limit_expiration_reminder_email_enable'] );
+			$new_enabled = ! empty( $new_value['stm_lms_time_limit_expiration_reminder_email_enable'] );
+			if ( ! $new_enabled || ( $old_enabled && (string) $old_before === (string) $new_before ) ) {
 				return;
 			}
 
 			do_action( 'stm_lms_reschedule_all_expiration_reminders' );
+		},
+		10,
+		2
+	);
+
+	add_action(
+		'add_option_stm_lms_email_manager_settings',
+		function ( $option, $settings ) {
+			if ( ! empty( $settings['stm_lms_time_limit_expiration_reminder_email_enable'] ) ) {
+				do_action( 'stm_lms_reschedule_all_expiration_reminders' );
+			}
 		},
 		10,
 		2

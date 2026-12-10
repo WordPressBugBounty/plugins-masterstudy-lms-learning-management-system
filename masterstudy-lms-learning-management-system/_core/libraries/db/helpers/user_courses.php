@@ -10,10 +10,14 @@ function stm_lms_add_user_course( $user_course ) {
 	global $wpdb;
 	$table_name = stm_lms_user_courses_name( $wpdb );
 
-	$wpdb->insert(
+	$inserted = $wpdb->insert(
 		$table_name,
 		$user_course
 	);
+
+	if ( $inserted ) {
+		do_action( 'masterstudy_lms_user_course_access_started', $user_course['user_id'], $user_course['course_id'], $user_course['start_time'] ?? 0 );
+	}
 }
 
 function stm_lms_get_user_course( $user_id, $course_id, $fields = array(), $enterprise = '' ) {
@@ -102,9 +106,10 @@ function stm_lms_update_start_time_in_user_course( $user_id, $course_id ) {
 
 	$table_name = stm_lms_user_courses_name( $wpdb );
 
-	$wpdb->update(
+	$start_time = time();
+	$updated    = $wpdb->update(
 		$table_name,
-		array( 'start_time' => time() ),
+		array( 'start_time' => $start_time ),
 		array(
 			'user_id'   => $user_id,
 			'course_id' => $course_id,
@@ -112,6 +117,10 @@ function stm_lms_update_start_time_in_user_course( $user_id, $course_id ) {
 		array( '%d' ),
 		array( '%d', '%d' )
 	);
+
+	if ( $updated ) {
+		do_action( 'masterstudy_lms_user_course_access_started', $user_id, $course_id, $start_time );
+	}
 }
 
 function stm_lms_get_user_completed_courses( $user_id, $fields = array(), $limit = 1 ) {

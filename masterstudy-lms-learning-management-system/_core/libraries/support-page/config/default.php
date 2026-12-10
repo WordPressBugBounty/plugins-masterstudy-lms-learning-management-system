@@ -1,10 +1,6 @@
 <?php
 $response = STM_Support_Page::get_promo_response( $textdomain );
 
-if ( is_wp_error( $response ) ) {
-	return;
-}
-
 $body = wp_remote_retrieve_body( $response );
 $data = json_decode( $body, true );
 

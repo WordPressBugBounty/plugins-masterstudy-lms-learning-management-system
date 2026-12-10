@@ -33,10 +33,6 @@ $level_price             = pmpro_formatPrice( $pmpro_level->initial_payment );
 $level_period_count      = ( 1 < $pmpro_level->cycle_number ) ? $level_period . 's' : $level_period;
 $level_description       = apply_filters( 'pmpro_level_description', $pmpro_level->description, $pmpro_level );
 $level_price_description = pmpro_getLevelCost( $pmpro_level );
-if ( ! empty( $_GET['app'] ) ) {
-	stm_pa( getallheaders() );
-}
-
 if ( class_exists( 'STM_LMS_Templates' ) ) {
 	STM_LMS_Templates::show_lms_template(
 		'pmpro/checkout-warning',

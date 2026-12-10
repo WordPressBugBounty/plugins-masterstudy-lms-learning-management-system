@@ -649,7 +649,10 @@ class STM_LMS_Helpers {
 			$recaptcha    = self::g_recaptcha_keys();
 
 			$secret = $recaptcha['private'];
-			$token  = $data[ $recaptcha_name ];
+			$token  = $data[ $recaptcha_name ] ?? '';
+			if ( ! is_string( $token ) || '' === trim( $token ) ) {
+				return false;
+			}
 
 			// Verifying the user's response (https://developers.google.com/recaptcha/docs/verify)
 			$verifyURL = 'https://www.google.com/recaptcha/api/siteverify';

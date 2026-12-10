@@ -233,17 +233,6 @@ class STM_LMS_Cart {
 			}
 		}
 
-		if ( STM_LMS_Helpers::is_pro_plus() && class_exists( CouponRepository::class ) && isset( $_REQUEST['coupon_id'] ) ) {
-			$coupon_id   = intval( wp_unslash( $_REQUEST['coupon_id'] ) );
-			$coupon_repo = new CouponRepository();
-			$raw_coupon  = $coupon_repo->get( (int) $coupon_id );
-
-			if ( $raw_coupon && is_array( $raw_coupon ) ) {
-				$coupon_type  = isset( $raw_coupon['discount_type'] ) ? (string) $raw_coupon['discount_type'] : 'percent';
-				$coupon_value = isset( $raw_coupon['discount'] ) ? (float) $raw_coupon['discount'] : 0.0;
-			}
-		}
-
 		$r = array(
 			'status' => 'success',
 		);
@@ -288,7 +277,7 @@ class STM_LMS_Cart {
 			update_user_meta( $user_id, 'masterstudy_personal_data', $personal_data );
 		}
 
-		$cart_items      = stm_lms_get_cart_items( $user_id, apply_filters( 'stm_lms_cart_items_fields', array( 'item_id', 'price' ) ) );
+		$cart_items = stm_lms_get_cart_items( $user_id, apply_filters( 'stm_lms_cart_items_fields', array( 'item_id', 'price' ) ) );
 
 		if ( empty( $cart_items ) ) {
 			wp_send_json(
@@ -316,6 +305,28 @@ class STM_LMS_Cart {
 					)
 				);
 			}
+		}
+
+		if ( STM_LMS_Helpers::is_pro_plus() && class_exists( CouponRepository::class ) && ! empty( $_REQUEST['coupon_id'] ) ) {
+			$requested_coupon_id = is_scalar( $_REQUEST['coupon_id'] ) ? absint( $_REQUEST['coupon_id'] ) : 0;
+			$coupon_code         = isset( $_COOKIE['masterstudy_cart_coupon'] ) && is_string( $_COOKIE['masterstudy_cart_coupon'] )
+				? rawurldecode( wp_unslash( $_COOKIE['masterstudy_cart_coupon'] ) )
+				: '';
+			$coupon_result       = ( new CouponRepository() )->apply_cart( $coupon_code );
+			$coupon              = $coupon_result['coupon'] ?? array();
+
+			if ( 'success' !== $coupon_result['status'] || ! $requested_coupon_id || (int) ( $coupon['id'] ?? 0 ) !== $requested_coupon_id ) {
+				wp_send_json(
+					array(
+						'status'  => 'error',
+						'message' => 'error' === $coupon_result['status'] ? $coupon_result['message'] : esc_html__( 'Please apply the coupon again.', 'masterstudy-lms-learning-management-system' ),
+					)
+				);
+			}
+
+			$coupon_id    = $requested_coupon_id;
+			$coupon_type  = (string) ( $coupon['discount_type'] ?? 'percent' );
+			$coupon_value = (float) ( $coupon['discount'] ?? 0 );
 		}
 
 		$cart_total      = self::get_cart_totals( $cart_items, $personal_data, $coupon_id );

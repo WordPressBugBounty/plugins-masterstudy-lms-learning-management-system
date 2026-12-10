@@ -13,9 +13,12 @@ function stm_lms_generate_styles() {
 
 		global $wp_filesystem;
 
-		if ( empty( $wp_filesystem ) ) {
+		if ( empty( $wp_filesystem ) || ( is_wp_error( $wp_filesystem->errors ?? null ) && $wp_filesystem->errors->has_errors() ) ) {
 			require_once ABSPATH . '/wp-admin/includes/file.php';
-			WP_Filesystem();
+			if ( ! WP_Filesystem() ) {
+				$wp_filesystem = null;
+				return;
+			}
 		}
 
 		$upload              = wp_upload_dir();

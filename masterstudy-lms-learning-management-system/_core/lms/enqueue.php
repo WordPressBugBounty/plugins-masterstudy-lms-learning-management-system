@@ -705,10 +705,6 @@ function stm_lms_nonces() {
 		'stm_lms_change_bundle_status',
 		'stm_lms_delete_bundle',
 		'stm_lms_check_certificate_code',
-		'stm_lms_get_google_classroom_courses',
-		'stm_lms_get_google_classroom_course',
-		'stm_lms_get_google_classroom_publish_course',
-		'stm_lms_get_g_c_get_archive_page',
 		'install_zoom_addon',
 		'stm_lms_get_course_cookie_redirect',
 		'stm_get_certificates',
@@ -727,7 +723,6 @@ function stm_lms_nonces() {
 		'stm_lms_update_user_status',
 		'stm_lms_hide_become_instructor_notice',
 		'stm_lms_ban_user',
-		'stm_lms_save_forms',
 		'stm_lms_get_forms',
 		'stm_lms_upload_form_file',
 		'stm_lms_add_to_cart_guest',
@@ -751,6 +746,19 @@ function stm_lms_nonces() {
 		'stm_lms_enrolled_quizzes',
 		'stm_lms_add_to_cart_subscription',
 	);
+
+	if ( is_admin() && current_user_can( 'manage_options' ) ) {
+		$nonces = array_merge(
+			$nonces,
+			array(
+				'stm_lms_get_google_classroom_courses',
+				'stm_lms_get_google_classroom_course',
+				'stm_lms_get_google_classroom_publish_course',
+				'stm_lms_get_g_c_get_archive_page',
+				'stm_lms_save_forms',
+			)
+		);
+	}
 
 	$nonces_list = array();
 

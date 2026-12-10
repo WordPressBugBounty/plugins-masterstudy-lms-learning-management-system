@@ -4,6 +4,10 @@ namespace MasterStudy\Lms\Http\Controllers\Media;
 
 class DeleteController {
 	public function __invoke( int $media_id ) {
+		if ( $media_id <= 0 || 'attachment' !== get_post_type( $media_id ) ) {
+			return \MasterStudy\Lms\Http\WpResponseFactory::not_found();
+		}
+
 		if ( ! current_user_can( 'administrator' ) && get_current_user_id() !== intval( get_post_field( 'post_author', $media_id ) ) ) {
 			return new \WP_REST_Response(
 				array(

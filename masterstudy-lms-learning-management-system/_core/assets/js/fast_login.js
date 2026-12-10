@@ -277,69 +277,101 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     }
     function _register() {
       _register = _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var url, data, _response$errors2, res, response;
+        var url, data, _response$errors2, siteKey, recaptcha, res, response, captchaError;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               setIsLoading(true);
+              hideGuestCheckoutEmailMessage();
               url = stm_lms_ajaxurl + '?action=stm_lms_fast_register&nonce=' + stm_lms_nonces['stm_lms_fast_register'];
               data = {
                 email: formData.email,
                 password: formData.password
               };
-              _context2.prev = 3;
-              _context2.next = 6;
+              _context2.prev = 4;
+              siteKey = stm_lms_fast_login.recaptcha_site_key;
+              recaptcha = window.grecaptcha;
+              if (!(siteKey && recaptcha)) {
+                _context2.next = 16;
+                break;
+              }
+              _context2.prev = 8;
+              _context2.next = 11;
+              return new Promise(function (resolve, reject) {
+                recaptcha.ready(function () {
+                  Promise.resolve().then(function () {
+                    return recaptcha.execute(siteKey, {
+                      action: 'register'
+                    });
+                  }).then(resolve, reject);
+                });
+              });
+            case 11:
+              data.recaptcha = _context2.sent;
+              _context2.next = 16;
+              break;
+            case 14:
+              _context2.prev = 14;
+              _context2.t0 = _context2["catch"](8);
+            case 16:
+              _context2.next = 18;
               return fetch(url, {
                 method: 'POST',
                 body: JSON.stringify(data)
               });
-            case 6:
+            case 18:
               res = _context2.sent;
               if (res.ok) {
-                _context2.next = 9;
+                _context2.next = 21;
                 break;
               }
               return _context2.abrupt("return");
-            case 9:
-              _context2.next = 11;
+            case 21:
+              _context2.next = 23;
               return res.json();
-            case 11:
+            case 23:
               response = _context2.sent;
               errors = (_response$errors2 = response['errors']) !== null && _response$errors2 !== void 0 ? _response$errors2 : [];
               renderErrors();
+              captchaError = errors.find(function (error) {
+                return error.field === 'recaptcha';
+              });
+              if (captchaError) {
+                showGuestCheckoutEmailMessage(captchaError.text);
+              }
               if (!(response.status !== 'error')) {
-                _context2.next = 22;
+                _context2.next = 36;
                 break;
               }
               $.removeCookie('stm_lms_notauth_cart', {
                 path: '/'
               });
               if (!userPremoderation) {
-                _context2.next = 21;
+                _context2.next = 35;
                 break;
               }
               formHead.hide();
               formBody.hide();
               showGuestCheckoutEmailMessage(response.message || stm_lms_fast_login['confirmation_message']);
               return _context2.abrupt("return");
-            case 21:
+            case 35:
               location.reload();
-            case 22:
-              _context2.next = 27;
+            case 36:
+              _context2.next = 41;
               break;
-            case 24:
-              _context2.prev = 24;
-              _context2.t0 = _context2["catch"](3);
-              console.error(_context2.t0);
-            case 27:
-              _context2.prev = 27;
+            case 38:
+              _context2.prev = 38;
+              _context2.t1 = _context2["catch"](4);
+              console.error(_context2.t1);
+            case 41:
+              _context2.prev = 41;
               setIsLoading(false);
-              return _context2.finish(27);
-            case 30:
+              return _context2.finish(41);
+            case 44:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[3, 24, 27, 30]]);
+        }, _callee2, null, [[4, 38, 41, 44], [8, 14]]);
       }));
       return _register.apply(this, arguments);
     }

@@ -9,7 +9,7 @@ abstract class AbstractQuery {
 
 	public function __construct( array $properties = array() ) {
 		foreach ( $properties as $property => $value ) {
-			$this->{$property} = maybe_unserialize( $value );
+			$this->{$property} = $value;
 		}
 	}
 

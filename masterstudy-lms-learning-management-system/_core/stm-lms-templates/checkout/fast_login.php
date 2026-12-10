@@ -1,6 +1,14 @@
 <?php
 wp_enqueue_script( 'jquery.cookie' );
-stm_lms_register_script( 'fast_login' );
+$recaptcha_site_key = '';
+
+if ( STM_LMS_Helpers::g_recaptcha_enabled() ) {
+	$recaptcha          = STM_LMS_Helpers::g_recaptcha_keys();
+	$recaptcha_site_key = $recaptcha['public'];
+	wp_enqueue_script( 'stm_grecaptcha' );
+}
+
+stm_lms_register_script( 'fast_login', $recaptcha_site_key ? array( 'stm_grecaptcha' ) : array() );
 wp_enqueue_style( 'masterstudy-authorization' );
 
 $restrict_registration          = STM_LMS_Options::get_option( 'restrict_registration', false );
@@ -21,6 +29,7 @@ wp_localize_script(
 		'restrict_registration'          => $restrict_registration,
 		'registration_strength_password' => $registration_strength_password,
 		'user_premoderation'             => (bool) $premoderation,
+		'recaptcha_site_key'             => $recaptcha_site_key,
 	)
 );
 
