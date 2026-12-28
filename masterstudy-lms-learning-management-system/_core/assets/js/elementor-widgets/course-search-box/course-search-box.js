@@ -2,7 +2,7 @@
 
 (function ($) {
   $(document).ready(function () {
-    $('.elementor-widget-ms_lms_courses_searchbox, .stm_lms_courses_search').each(function () {
+    $('.elementor-widget-ms_lms_courses_searchbox').each(function () {
       new Vue({
         el: $(this).find('.ms_lms_course_search_box')[0],
         data: function data() {

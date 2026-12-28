@@ -2,6 +2,7 @@
 
 namespace MasterStudy\Lms;
 
+use MasterStudy\Lms\Http\Controllers\Media\UploadController;
 use MasterStudy\Lms\Plugin\Addon;
 use MasterStudy\Lms\Plugin\Addons;
 use MasterStudy\Lms\Plugin\Taxonomy;
@@ -45,7 +46,9 @@ final class Plugin {
 						array(
 							'methods'                     => $route->methods,
 							'callback'                    => array( $this->router, 'handle' ),
-							'permission_callback'         => '__return_true',
+							'permission_callback'         => in_array( $route->handler['uses'], array( UploadController::class, UploadController::class . '@__invoke' ), true )
+								? array( UploadController::class, 'can_upload' )
+								: '__return_true',
 							$this->router::ROUTE_NAME_KEY => $route->get_name(),
 						),
 						$route->get_doc()

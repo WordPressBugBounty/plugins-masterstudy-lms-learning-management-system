@@ -13,38 +13,21 @@ if ( empty( $css_class ) ) {
 		stm_lms_module_styles( 'vue-autocomplete', 'vue2-autocomplete' );
 		wp_enqueue_script( 'vue2-autocomplete' );
 		stm_lms_module_scripts( 'courses_search', 'courses_search' );
+		$id     = wp_unique_id( 'stm_lms_courses_search_' );
+		$config = array(
+			'id'          => $id,
+			'search'      => sanitize_text_field( wp_unslash( $_GET['search'] ?? '' ) ),
+			'url'         => STM_LMS_Course::courses_page_url(),
+			'endpoint'    => rest_url( 'stm-lms/v1/courses', 'json' ),
+			'placeholder' => __( 'Search courses...', 'masterstudy-lms-learning-management-system' ),
+			'button'      => 'style_1' === $style ? '' : __( 'Find Course', 'masterstudy-lms-learning-management-system' ),
+		);
+		wp_add_inline_script(
+			'stm-courses_search',
+			'window.stmCourseSearch = window.stmCourseSearch || []; window.stmCourseSearch.push(' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ');',
+			'before'
+		);
 		?>
-
-		<script>
-			var stm_lms_search_value = '<?php echo ( ! empty( $_GET['search'] ) ) ? sanitize_text_field( $_GET['search'] ) : '';  // phpcs:ignore ?>';
-		</script>
-
-		<div class="stm_lms_courses_search vue_is_disabled" id="stm_lms_courses_search"
-			v-bind:class="{'is_vue_loaded' : vue_loaded}">
-			{{ search }}
-			<a v-bind:href="'<?php echo esc_url( STM_LMS_Course::courses_page_url() ); ?>?search=' + url"
-				class="stm_lms_courses_search__button sbc">
-				<?php if ( 'style_1' === $style ) : ?>
-					<i class="stmlms-magnifier"></i>
-				<?php else : ?>
-					<span
-						class="heading_font"><?php esc_html_e( 'Find Course', 'masterstudy-lms-learning-management-system' ); ?></span>
-				<?php endif; ?>
-			</a>
-			<autocomplete
-				name="search"
-				placeholder="<?php esc_attr_e( 'Search courses...', 'masterstudy-lms-learning-management-system' ); ?>"
-				url="<?php echo esc_url( rest_url( 'stm-lms/v1/courses', 'json' ) ); ?>"
-				param="search"
-				anchor="value"
-				label="label"
-				:on-select="searchCourse"
-				:on-input="searching"
-				:on-ajax-loaded="loaded"
-				:debounce="1000"
-				model="search">
-			</autocomplete>
-		</div>
-
+		<div id="<?php echo esc_attr( $id ); ?>"></div>
 	<?php endif; ?>
 </div>

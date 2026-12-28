@@ -482,43 +482,24 @@ class STM_LMS_Helpers {
 	public static function load_content() {
 		check_ajax_referer( 'load_content', 'nonce' );
 
-		$args = ( ! empty( $_GET['args'] ) ) ? json_decode( stripslashes( sanitize_text_field( $_GET['args'] ) ), true ) : array();
-
-		if ( ! empty( $_GET['search'] ) ) {
-			$args['s'] = sanitize_text_field( $_GET['search'] );
-		}
-
-		if ( ! empty( $_GET['is_lms_filter'] ) ) {
-			if ( ! empty( $args['meta_query'] ) ) {
-				unset( $args['meta_query'] );
-			}
-			if ( ! empty( $args['tax_query'] ) ) {
-				unset( $args['tax_query'] );
-			}
-		}
-
-		$pp = ( ! empty( $_GET['per_page'] ) ) ? intval( $_GET['per_page'] ) : get_option( 'posts_per_page' );
-
-		$args['featured']     = ! empty( $_GET['featured'] ) && 'true' === $_GET['featured'];
-		$args['availability'] = sanitize_text_field( ! empty( $_GET['availability'] ) ?? '' );
-		$args['is_featured']  = $args['featured'];
-
-		$args['posts_per_page'] = ( ! empty( $args['posts_per_page'] ) ) ? $args['posts_per_page'] : $pp;
-
-		$args['offset'] = ( ! empty( $_GET['offset'] ) ) ? intval( $_GET['offset'] ) : 0;
-
-		$page = $args['offset'];
-
-		$args['offset'] = $args['offset'] * $args['posts_per_page'];
-
-		$args['isAjax'] = true;
-
-		$sort = '';
-		if ( ! empty( $_GET['sort'] ) ) {
-			$sort = sanitize_text_field( $_GET['sort'] );
-		}
-		if ( ! empty( $args['sort'] ) ) {
-			$sort = sanitize_text_field( $args['sort'] );
+		$input = isset( $_GET['args'] ) && is_string( $_GET['args'] ) ? json_decode( wp_unslash( $_GET['args'] ), true ) : array();
+		$input = is_array( $input ) ? array_filter( $input, 'is_scalar' ) : array();
+		$limit = $input['posts_per_page'] ?? $_GET['per_page'] ?? get_option( 'posts_per_page' );
+		$limit = max( 1, min( 100, (int) $limit ) );
+		$page  = max( 0, (int) ( $_GET['offset'] ?? 0 ) );
+		$sort  = sanitize_key( $input['sort'] ?? $_GET['sort'] ?? '' );
+		$args  = array(
+			'term'           => absint( $input['term'] ?? 0 ),
+			'posts_per_page' => $limit,
+			'offset'         => $page * $limit,
+			'featured'       => 'true' === ( $_GET['featured'] ?? '' ),
+			'availability'   => sanitize_text_field( wp_unslash( $_GET['availability'] ?? '' ) ),
+			'isAjax'         => true,
+		);
+		$args['is_featured'] = $args['featured'];
+		$search = sanitize_text_field( isset( $_GET['search'] ) ? wp_unslash( $_GET['search'] ) : ( $input['s'] ?? '' ) );
+		if ( '' !== $search ) {
+			$args['s'] = $search;
 		}
 
 		if ( ! empty( $sort ) ) {
@@ -539,14 +520,10 @@ class STM_LMS_Helpers {
 			$link = get_term_link( intval( $args['term'] ), 'stm_lms_course_taxonomy' );
 		}
 
-		$args['post_status'] = 'publish';
-
-		$args         = apply_filters( 'stm_lms_archive_filter_args', $args );
-		$default_args = array(
-			'post_type'      => 'stm-courses',
-			'posts_per_page' => STM_LMS_Options::get_option( 'courses_per_page', get_option( 'posts_per_page' ) ),
-		);
-		$args         = wp_parse_args( $args, $default_args );
+		$args                   = apply_filters( 'stm_lms_archive_filter_args', $args );
+		$args['post_status']     = 'publish';
+		$args['post_type']       = 'stm-courses';
+		$args['posts_per_page']  = $limit;
 		$query_result = new WP_Query( $args );
 
 		$content = STM_LMS_Templates::load_lms_template(

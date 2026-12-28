@@ -463,6 +463,7 @@ final class CourseRepository extends AbstractRepository {
 			$args = array_merge( $args, $sort_args );
 		}
 
+		$args['has_password'] = false;
 		$query = new \WP_Query( $args );
 
 		return array(

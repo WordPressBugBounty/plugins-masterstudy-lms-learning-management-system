@@ -30,7 +30,7 @@ abstract class StmBaseModel implements ModelInterface {
 		$this->old_properties = (object) $properties;
 
 		foreach ( $properties as $property => $value ) {
-			$this->{$property} = maybe_unserialize( $value );
+			$this->{$property} = $value;
 		}
 	}
 

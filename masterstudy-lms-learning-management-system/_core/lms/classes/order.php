@@ -582,6 +582,7 @@ class STM_LMS_Order {
 		);
 
 		$order_post = array(
+			'post_author' => 0,
 			'post_type'   => PostType::ORDER,
 			'post_title'  => wp_strip_all_tags( $order_info['order_key'] ),
 			'post_status' => 'publish',
@@ -677,8 +678,14 @@ class STM_LMS_Order {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$status = sanitize_text_field( wp_unslash( $order_status ?? $_POST['order_status'] ?? '' ) );
+		if ( null === $order_status ) {
+			if ( ! is_admin() || ! current_user_can( 'manage_options' ) || ! isset( $_POST['order_status'], $_POST['_wpnonce'] )
+				|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'update-post_' . $post_id ) ) {
+				return;
+			}
+			$order_status = wp_unslash( $_POST['order_status'] );
+		}
+		$status = sanitize_text_field( $order_status );
 
 		$user_id         = get_post_meta( $post_id, 'user_id', true );
 		$previous_status = get_post_meta( $post_id, 'status', true );

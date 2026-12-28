@@ -4,6 +4,10 @@
  * @var boolean $long
  */
 
+if ( post_password_required( $course->id ) ) {
+	return;
+}
+
 $excerpt    = $course->is_udemy_course ? wp_kses_post( $course->udemy_headline ) : wp_kses_post( $course->excerpt );
 $more_title = __( 'Show more', 'masterstudy-lms-learning-management-system' );
 $less_title = __( 'Show less', 'masterstudy-lms-learning-management-system' );

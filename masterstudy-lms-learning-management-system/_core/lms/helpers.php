@@ -1723,6 +1723,9 @@ function masterstudy_find_id_in_array( $array, $target_id ) {
 }
 
 function masterstudy_course_header_meta_data() {
+	if ( post_password_required() ) {
+		return;
+	}
 	$course = ( new CourseRepository() )->find( get_the_ID() );
 
 	if ( $course ) {

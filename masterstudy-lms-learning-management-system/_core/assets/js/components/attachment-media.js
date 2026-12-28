@@ -93,6 +93,8 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         formData.append('file', audioFile);
         if (typeof assignments_data !== 'undefined' && assignments_data !== null) {
           formData.append('assignment', true);
+          formData.append('course_id', assignments_data.course_id);
+          formData.append('assignment_id', assignments_data.assignment_id);
         }
         recorder.addClass('masterstudy-audio__recorder_hidden');
         if (audioBlob.size) {
@@ -198,6 +200,8 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         formData.append('file', videoFile);
         if (typeof assignments_data !== 'undefined' && assignments_data !== null) {
           formData.append('assignment', true);
+          formData.append('course_id', assignments_data.course_id);
+          formData.append('assignment_id', assignments_data.assignment_id);
         }
         if (videoBlob.size) {
           var sizeInMB = videoBlob.size / (1024 * 1024);
@@ -309,6 +313,8 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
         formData.append('file', file);
         if (typeof assignments_data !== 'undefined' && assignments_data !== null) {
           formData.append('assignment', true);
+          formData.append('course_id', assignments_data.course_id);
+          formData.append('assignment_id', assignments_data.assignment_id);
         }
         $.ajax({
           url: apiEndpoint,

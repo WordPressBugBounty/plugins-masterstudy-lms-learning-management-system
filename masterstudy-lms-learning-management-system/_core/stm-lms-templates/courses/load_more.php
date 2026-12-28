@@ -16,7 +16,7 @@ wp_localize_script(
 		class="btn btn-default stm_lms_load_more_courses"
 		data-offset="1"
 		data-url=""
-		data-args='<?php echo wp_json_encode( $args ); ?>'>
+		data-args='<?php echo esc_attr( wp_json_encode( $args ) ); ?>'>
 		<span><?php esc_html_e( 'Load more', 'masterstudy-lms-learning-management-system' ); ?></span>
 	</a>
 </div>

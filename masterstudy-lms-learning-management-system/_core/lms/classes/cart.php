@@ -46,7 +46,10 @@ class STM_LMS_Cart {
 		$plan        = is_ms_lms_addon_enabled( Addons::SUBSCRIPTIONS ) ? ( new SubscriptionPlanRepository() )->get( $item_id ) : null;
 		$is_plan     = ! empty( $plan );
 
-		if ( ! $single_sale && ! $is_plan ) {
+		if ( $is_plan ? empty( $plan['is_enabled'] ) : (
+			! $single_sale || 'publish' !== get_post_status( $item_id )
+			|| ! in_array( get_post_type( $item_id ), array( 'stm-courses', 'stm-course-bundles' ), true )
+		) ) {
 			return $response;
 		}
 

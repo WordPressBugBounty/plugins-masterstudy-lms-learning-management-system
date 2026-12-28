@@ -612,7 +612,11 @@ class STM_LMS_Courses {
 			}
 
 			if ( ! empty( $_GET['levels'] ) ) {
+				$levels = STM_LMS_Helpers::get_course_levels();
 				foreach ( $_GET['levels'] as $level ) {
+					if ( ! is_string( $level ) || ! isset( $levels[ $level ] ) ) {
+						continue;
+					}
 					$args['meta_query']['level'][] = array(
 						'key'     => 'level',
 						'value'   => sanitize_text_field( $level ),

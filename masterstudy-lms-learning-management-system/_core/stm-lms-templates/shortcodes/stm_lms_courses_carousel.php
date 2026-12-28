@@ -138,7 +138,7 @@ if ( class_exists( 'STM_LMS_Helpers' ) ) :
 		<div class="stm_lms_courses_carousel"
 			data-items="<?php echo esc_attr( $per_row ); ?>"
 			data-offset="1"
-			data-args='<?php echo wp_json_encode( $args ); ?>'
+			data-args='<?php echo esc_attr( wp_json_encode( $args ) ); ?>'
 			data-loop="<?php echo esc_attr( $loop ); ?>"
 			data-mouse_drag="<?php echo esc_attr( $mouse_drag ); ?>">
 

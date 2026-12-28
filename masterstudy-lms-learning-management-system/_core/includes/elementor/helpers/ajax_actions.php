@@ -288,10 +288,13 @@ function ms_lms_blog_pagination() {
 	$current_page   = ( isset( $_POST['current_page'] ) ) ? intval( $_POST['current_page'] ) : ( isset( $_GET['current-page'] ) ? intval( $_GET['current-page'] ) : 1 );
 	$blog_style     = ( isset( $_POST['blog_style'] ) ) ? sanitize_text_field( wp_unslash( $_POST['blog_style'] ) ) : 'cards';
 	$blog_style     = in_array( $blog_style, array( 'classic', 'cards', 'masterstudy' ), true ) ? $blog_style : 'cards';
+	$posts_per_page = max( 1, min( 100, $posts_per_page ) );
+	$current_page   = max( 1, $current_page );
 	$offset         = ( $current_page - 1 ) * $posts_per_page;
 
 	$args = array(
 		'post_type'      => 'post',
+		'post_status'    => 'publish',
 		'posts_per_page' => $posts_per_page,
 		'paged'          => $current_page,
 		'offset'         => $offset,

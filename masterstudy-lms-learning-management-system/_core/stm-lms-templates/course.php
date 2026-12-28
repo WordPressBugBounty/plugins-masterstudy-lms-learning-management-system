@@ -1,4 +1,9 @@
-<?php $course_data = apply_filters( 'masterstudy_course_page_header', 'default' ); ?>
+<?php
+if ( post_password_required() ) {
+	echo get_the_password_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	return;
+}
+$course_data = apply_filters( 'masterstudy_course_page_header', 'default' ); ?>
 
 <div class="masterstudy-single-course">
 	<div class="masterstudy-single-course__main">

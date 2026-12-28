@@ -53,7 +53,7 @@ if ( class_exists( 'STM_LMS_Templates' ) ) :
 		$nav_color = 'primary_color';
 	}
 	?>
-	<div class="stm_lms_recent_courses" data-offset="1" data-args='<?php echo wp_json_encode( $args ); ?>'>
+	<div class="stm_lms_recent_courses" data-offset="1" data-args='<?php echo esc_attr( wp_json_encode( $args ) ); ?>'>
 
 		<div class="stm_lms_recent_courses__terms heading_font">
 			<div class="stm_lms_recent_courses__term <?php echo esc_attr( $nav_color ); ?> active">

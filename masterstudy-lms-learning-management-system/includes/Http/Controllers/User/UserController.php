@@ -13,6 +13,12 @@ class UserController extends \WP_REST_Users_Controller {
 			return $permission;
 		}
 
+		$roles = array( 'stm_lms_instructor' );
+		// The Featured Teacher editor also offers administrators to authorized editors.
+		if ( 'edit' === $wp_request['context'] && 'stm_lms_instructor,administrator' === $request['roles'] ) {
+			$roles[] = 'administrator';
+		}
+		$wp_request->set_param( 'roles', $roles );
 		return $this->get_items( $wp_request );
 	}
 
@@ -29,13 +35,18 @@ class UserController extends \WP_REST_Users_Controller {
 			}
 		}
 
-		foreach ( $request->get_params() as $key => $value ) {
-			if ( 'roles' === $key ) {
-				$roles_array = explode( ',', $value );
-				$new_request->set_param( $key, $roles_array );
-			} else {
-				$new_request->set_param( $key, $value );
-			}
+		if ( 'edit' === $request['context'] && current_user_can( 'list_users' ) ) {
+			$new_request->set_param( 'context', 'edit' );
+		}
+		$new_request->set_route( $request->get_route() );
+		$new_request->set_param( 'page', max( 1, (int) ( $request['page'] ?? 1 ) ) );
+		$new_request->set_param( 'per_page', min( 100, max( 1, (int) ( $request['per_page'] ?? 10 ) ) ) );
+		$new_request->set_param( 'order', 'desc' === $request['order'] ? 'desc' : 'asc' );
+		if ( in_array( $request['orderby'], array( 'name', 'registered_date', 'rating', 'include', 'id' ), true ) ) {
+			$new_request->set_param( 'orderby', $request['orderby'] );
+		}
+		if ( ! empty( $request['include'] ) ) {
+			$new_request->set_param( 'include', wp_parse_id_list( $request['include'] ) );
 		}
 
 		return $new_request;

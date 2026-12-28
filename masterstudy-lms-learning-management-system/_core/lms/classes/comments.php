@@ -256,7 +256,24 @@ class STM_LMS_Comments {
 			die;
 		}
 
-		$lesson_id   = intval( $_GET['post_id'] );
+		$lesson_id = absint( $_GET['post_id'] );
+		$allowed   = false;
+		if ( $lesson_id && current_user_can( 'read_post', $lesson_id ) && ! post_password_required( $lesson_id ) ) {
+			$courses = 'stm-courses' === get_post_type( $lesson_id )
+				? array( $lesson_id )
+				: ( new \MasterStudy\Lms\Repositories\CurriculumRepository() )->get_lesson_course_ids( $lesson_id );
+			foreach ( $courses as $course_id ) {
+				if ( 'stm-courses' === get_post_type( $course_id ) && ! post_password_required( $course_id )
+					&& ( current_user_can( 'manage_options' ) || current_user_can( 'edit_post', $course_id )
+						|| ( 'publish' === get_post_status( $course_id ) && STM_LMS_User::has_course_access( $course_id, $lesson_id, false ) ) ) ) {
+					$allowed = true;
+					break;
+				}
+			}
+		}
+		if ( ! $allowed ) {
+			wp_send_json_error( null, 403 );
+		}
 		$lesson_type = sanitize_text_field( $_GET['lesson_type'] ?? '' );
 		$user_id     = $current_user['id'];
 		$offset      = intval( $_GET['offset'] ?? 0 );
@@ -275,6 +292,7 @@ class STM_LMS_Comments {
 		$pp     = get_option( 'posts_per_page' );
 		$offset = $offset * $pp;
 		$args   = array(
+			'status' => 'approve',
 			'post_id'       => $lesson_id,
 			'number'        => $pp,
 			'offset'        => $offset,
@@ -313,6 +331,7 @@ class STM_LMS_Comments {
 
 	public static function get_comment_with_replies( $comment, $lesson_id, $lesson_type, $search ) {
 		$args = array(
+			'status' => 'approve',
 			'post_id' => $lesson_id,
 			'number'  => 5,
 			'parent'  => $comment->comment_ID,

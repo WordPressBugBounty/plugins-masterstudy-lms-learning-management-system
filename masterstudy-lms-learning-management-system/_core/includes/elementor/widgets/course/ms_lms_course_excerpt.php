@@ -277,6 +277,10 @@ class MsLmsCourseExcerpt extends Widget_Base {
 			return;
 		}
 
+		if ( ! empty( $course_data['course']->id ) && post_password_required( $course_data['course']->id ) ) {
+			return;
+		}
+
 		if ( ! empty( $course_data['course']->excerpt ) || ! empty( $course_data['course']->udemy_headline ) ) {
 
 			wp_enqueue_script( 'masterstudy-single-course-components', STM_LMS_URL . 'assets/js/components/course/main.js', array( 'jquery', 'jquery.cookie' ), MS_LMS_VERSION, true );

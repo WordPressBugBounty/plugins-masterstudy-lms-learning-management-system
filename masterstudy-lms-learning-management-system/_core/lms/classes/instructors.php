@@ -113,7 +113,7 @@ class STM_LMS_Instructor extends STM_LMS_User {
 		$course_id = absint( $_GET['post_id'] ?? 0 );
 		$status    = sanitize_text_field( $_GET['status'] ?? '' );
 
-		if ( empty( $course_id ) || empty( $status ) || ! in_array( $status, $statuses, true ) ) {
+		if ( empty( $course_id ) || 'stm-courses' !== get_post_type( $course_id ) || empty( $status ) || ! in_array( $status, $statuses, true ) ) {
 			wp_send_json_error(
 				array(
 					'message' => esc_html__( 'Invalid request.', 'masterstudy-lms-learning-management-system' ),
@@ -122,7 +122,7 @@ class STM_LMS_Instructor extends STM_LMS_User {
 			);
 		}
 
-		if ( ! STM_LMS_Course::check_course_author( $course_id, $user_id ) && ! current_user_can( 'edit_post', $course_id ) ) {
+		if ( ! self::is_instructor( $user_id ) || ( ! STM_LMS_Course::check_course_author( $course_id, $user_id ) && ! current_user_can( 'edit_post', $course_id ) ) ) {
 			wp_send_json_error(
 				array(
 					'message' => esc_html__( 'Unauthorized request.', 'masterstudy-lms-learning-management-system' ),
